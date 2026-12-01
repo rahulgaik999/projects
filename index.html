@@ -10,13 +10,16 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Apply the saved theme before the page paints to prevent a dark/blue flash. -->
+    <!-- Restore the selected theme before the page paints; white is the default. -->
     <script>
     (function () {
         try {
-            var savedTheme = localStorage.getItem("portfolio-theme") || "light";
-            document.documentElement.setAttribute("data-theme", savedTheme === "dark" ? "dark" : "light");
-        } catch (e) {}
+            const savedTheme = localStorage.getItem("portfolio-theme");
+            const initialTheme = savedTheme === "dark" ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", initialTheme);
+        } catch (e) {
+            document.documentElement.setAttribute("data-theme", "light");
+        }
     })();
     </script>
 
@@ -6086,9 +6089,10 @@ updateActiveNavOnScroll();
 (() => {
     const root = document.documentElement;
     const toggles = document.querySelectorAll("[data-theme-toggle]");
-    const savedTheme = localStorage.getItem("portfolio-theme");
-    const initialTheme = savedTheme === "dark" ? "dark" : "light";
-    root.setAttribute("data-theme", initialTheme);
+    // Keep the theme restored by the head script; default to light if unset.
+    if (!root.getAttribute("data-theme")) {
+        root.setAttribute("data-theme", "light");
+    }
 
     function syncThemeButtons() {
         const isLight = root.getAttribute("data-theme") === "light";
@@ -6931,6 +6935,61 @@ renderProjects();
 })();
 </script>
 
+
+<style>
+/* Requested mobile-only skills alignment and light-theme contact success popup. */
+@media (max-width: 720px) {
+    .proficiency-label {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 42px !important;
+        align-items: center !important;
+        column-gap: 8px !important;
+        width: 100% !important;
+        padding-right: 14px !important;
+        box-sizing: border-box !important;
+        font-size: 9.5px !important;
+    }
+    .proficiency-label span:first-child {
+        min-width: 0 !important;
+        text-align: left !important;
+    }
+    .proficiency-label span:last-child {
+        width: 42px !important;
+        text-align: right !important;
+        justify-self: end !important;
+        white-space: nowrap !important;
+    }
+    .proficiency-track {
+        height: 5px !important;
+    }
+}
+
+/* Keep the success/error message popup readable in white mode. */
+html[data-theme="light"] .contact-result-dialog {
+    background: #ffffff !important;
+    color: #172033 !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, .18) !important;
+}
+html[data-theme="light"] .contact-result-dialog h3 {
+    color: #172033 !important;
+}
+html[data-theme="light"] .contact-result-dialog p {
+    color: #475569 !important;
+}
+html[data-theme="light"] .contact-result-dialog .popup-x-close {
+    color: #172033 !important;
+}
+html[data-theme="light"] .contact-result-dialog .contact-result-icon {
+    background: rgba(34, 197, 94, .12) !important;
+    color: #16a34a !important;
+}
+html[data-theme="light"] .contact-result-dialog.error .contact-result-icon {
+    background: rgba(220, 38, 38, .10) !important;
+    color: #dc2626 !important;
+}
+</style>
+
 </body>
 
 
@@ -7190,5 +7249,298 @@ html[data-theme="light"] .details-page .back-btn:hover {
     background: #f1f5f9 !important;
     color: #111827 !important;
     border-color: #94a3b8 !important;
+}
+</style>
+
+<style id="mobile-skills-single-row-alignment">
+/* Mobile only: keep every skill name and percentage on one aligned row,
+   with the full-width progress bar directly underneath. */
+@media (max-width: 720px) {
+    .skills-section .proficiency-item {
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .skills-section .proficiency-label {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 52px !important;
+        align-items: center !important;
+        column-gap: 8px !important;
+        width: 100% !important;
+        padding: 0 12px 0 0 !important;
+        margin-bottom: 8px !important;
+        box-sizing: border-box !important;
+        font-size: 10px !important;
+        line-height: 1.4 !important;
+    }
+    .skills-section .proficiency-label span:first-child {
+        min-width: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: clip !important;
+        text-align: left !important;
+    }
+    .skills-section .proficiency-label span:last-child {
+        display: block !important;
+        width: 52px !important;
+        justify-self: end !important;
+        text-align: right !important;
+        white-space: nowrap !important;
+        font-variant-numeric: tabular-nums !important;
+    }
+    .skills-section .proficiency-track {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 5px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+}
+</style>
+
+
+<style id="mobile-theme-switch-visibility-fix">
+/* Mobile-only fix: prevent the open navigation panel from blending with
+   the page underneath while its light/dark theme is being switched. */
+@media (max-width: 720px) {
+    html body .navbar-menu,
+    html body .navbar-menu.open {
+        transition: opacity .22s ease, visibility .22s ease, transform .22s ease !important;
+        background-color: #f7f9fc !important;
+        background-image: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        isolation: isolate !important;
+    }
+
+    html[data-theme="light"] body .navbar-menu,
+    html[data-theme="light"] body .navbar-menu.open {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        background-image: none !important;
+        opacity: 1 !important;
+    }
+
+    html[data-theme="dark"] body .navbar-menu,
+    html[data-theme="dark"] body .navbar-menu.open {
+        background: #091a30 !important;
+        background-color: #091a30 !important;
+        background-image: none !important;
+        opacity: 1 !important;
+    }
+
+    html body .navbar-menu:not(.open) {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+    }
+
+    html body .navbar-menu.open {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: auto !important;
+    }
+
+    html[data-theme="light"] body .navbar-menu .mobile-menu-top {
+        background: #ffffff !important;
+    }
+
+    html[data-theme="dark"] body .navbar-menu .mobile-menu-top {
+        background: #091a30 !important;
+    }
+}
+</style>
+
+
+<style id="mobile-theme-switch-final-fix">
+/* Mobile theme switch: apply menu colors immediately so menu items never
+   fade through low-contrast intermediate colors while changing themes. */
+@media (max-width: 720px) {
+    html body .navbar-menu,
+    html body .navbar-menu *,
+    html body .navbar-menu *::before,
+    html body .navbar-menu *::after {
+        transition: none !important;
+        -webkit-transition: none !important;
+    }
+
+    html[data-theme="light"] body .navbar-menu .nav-link,
+    html[data-theme="light"] body .navbar-menu .nav-link:not(.active) {
+        color: #172033 !important;
+        background: #ffffff !important;
+        border-color: #d7e0ea !important;
+    }
+    html[data-theme="light"] body .navbar-menu .nav-link span,
+    html[data-theme="light"] body .navbar-menu .nav-link svg {
+        color: #172033 !important;
+        stroke: currentColor !important;
+        opacity: 1 !important;
+    }
+    html[data-theme="light"] body .navbar-menu .nav-link.active,
+    html[data-theme="light"] body .navbar-menu .nav-link.active span,
+    html[data-theme="light"] body .navbar-menu .nav-link.active svg {
+        color: #ffffff !important;
+        background: linear-gradient(110deg, #0369a1, #0284c7) !important;
+        border-color: #0284c7 !important;
+        stroke: currentColor !important;
+        opacity: 1 !important;
+    }
+    html[data-theme="light"] body .navbar-menu .mobile-menu-brand {
+        color: #172033 !important;
+    }
+    html[data-theme="light"] body .navbar-menu .mobile-menu-brand span span {
+        color: #0284c7 !important;
+    }
+    html[data-theme="light"] body .navbar-menu .mobile-menu-close {
+        color: #172033 !important;
+        background: #ffffff !important;
+        border-color: #aeb8c4 !important;
+    }
+    html[data-theme="light"] body .navbar-menu .mobile-menu-socials .nav-social {
+        color: #172033 !important;
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    html[data-theme="dark"] body .navbar-menu .nav-link,
+    html[data-theme="dark"] body .navbar-menu .nav-link:not(.active) {
+        color: #e2e8f0 !important;
+        background: rgba(255,255,255,.045) !important;
+        border-color: rgba(148,163,184,.22) !important;
+    }
+    html[data-theme="dark"] body .navbar-menu .nav-link span,
+    html[data-theme="dark"] body .navbar-menu .nav-link svg {
+        color: #e2e8f0 !important;
+        stroke: currentColor !important;
+        opacity: 1 !important;
+    }
+    html[data-theme="dark"] body .navbar-menu .nav-link.active,
+    html[data-theme="dark"] body .navbar-menu .nav-link.active span,
+    html[data-theme="dark"] body .navbar-menu .nav-link.active svg {
+        color: #ffffff !important;
+        background: linear-gradient(110deg, #0369a1, #0284c7) !important;
+        border-color: #0284c7 !important;
+        stroke: currentColor !important;
+        opacity: 1 !important;
+    }
+    html[data-theme="dark"] body .navbar-menu .mobile-menu-brand {
+        color: #f8fafc !important;
+    }
+    html[data-theme="dark"] body .navbar-menu .mobile-menu-close {
+        color: #f8fafc !important;
+        background: #14263d !important;
+        border-color: #334155 !important;
+    }
+    html[data-theme="dark"] body .navbar-menu .mobile-menu-socials .nav-social {
+        color: #e2e8f0 !important;
+        background: #14263d !important;
+        border-color: #334155 !important;
+    }
+}
+</style>
+
+
+<style id="mobile-active-nav-icon-background-fix">
+/* Mobile-only: keep the active row blue, but never paint a blue block
+   behind its icon or label while the active navigation item changes. */
+@media (max-width: 720px) {
+    html[data-theme="light"] body .navbar-menu .nav-link.active svg,
+    html[data-theme="dark"] body .navbar-menu .nav-link.active svg,
+    body .navbar-menu .nav-link.active svg {
+        background: transparent !important;
+        background-image: none !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        filter: none !important;
+    }
+
+    html[data-theme="light"] body .navbar-menu .nav-link.active span,
+    html[data-theme="dark"] body .navbar-menu .nav-link.active span,
+    body .navbar-menu .nav-link.active span {
+        background: transparent !important;
+        background-image: none !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+}
+</style>
+
+<style id="project-details-theme-visibility-fixes">
+/* Project details: consistent readable text and controls in both themes and all viewport sizes. */
+html[data-theme="light"] .details-page .detail-techs .tech {
+    color: #ffffff !important;
+}
+
+/* Keep status and feature indicators green in both themes. */
+html[data-theme="light"] .details-page .status-completed,
+html[data-theme="dark"] .details-page .status-completed {
+    color: #22c55e !important;
+}
+html[data-theme="light"] .details-page .features .check,
+html[data-theme="dark"] .details-page .features .check {
+    color: #22c55e !important;
+    background: rgba(34, 197, 94, .14) !important;
+}
+
+/* Both project action buttons use the same blue background in every theme/device. */
+.details-page .detail-actions .btn.primary,
+.details-page .detail-actions .btn.secondary {
+    background: #0284c7 !important;
+    border: 1px solid #0284c7 !important;
+    color: #ffffff !important;
+}
+.details-page .detail-actions .btn.primary:hover,
+.details-page .detail-actions .btn.secondary:hover {
+    background: #0369a1 !important;
+    border-color: #0369a1 !important;
+    color: #ffffff !important;
+}
+
+/* In blue/dark mode, all project-details text is white except the green status/check marks. */
+html[data-theme="dark"] .details-page,
+html[data-theme="dark"] .details-page * {
+    color: #ffffff !important;
+}
+html[data-theme="dark"] .details-page .status-completed,
+html[data-theme="dark"] .details-page .features .check {
+    color: #22c55e !important;
+}
+html[data-theme="dark"] .details-page .detail-actions .btn,
+html[data-theme="dark"] .details-page .detail-actions .btn:hover {
+    color: #ffffff !important;
+}
+</style>
+
+
+<style id="global-dark-theme-text-and-fast-switch-fix">
+/* Blue/dark theme: make text white throughout the entire site, not only project details. */
+html[data-theme="dark"] body :is(h1, h2, h3, h4, h5, h6, p, a, li, label, small, strong, em, b, i, span, div, button, input, textarea, select, option) {
+    color: #ffffff !important;
+}
+
+/* Preserve the requested green indicators in every section/theme. */
+html[data-theme="dark"] .status-completed,
+html[data-theme="dark"] .features .check {
+    color: #22c55e !important;
+}
+
+/* Keep the theme switch responsive on mobile by shortening the theme color transition. */
+html,
+html body,
+html body .navbar,
+html body .navbar-menu,
+html body .nav-link,
+html body .nav-social,
+html body .theme-toggle,
+html body .project-card,
+html body .about-details,
+html body .about-skills,
+html body .contact-form-card,
+html body .contact-social-card,
+html body .details-page,
+html body .details-page .tech,
+html body .details-page .secondary,
+html body footer {
+    transition-duration: .08s !important;
 }
 </style>
